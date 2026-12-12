@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pra você, Amor</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Lora (serifada íntima e elegante) + Plus Jakarta Sans (limpa e natural) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #081220;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(30, 64, 175, 0.16) 0%, transparent 50%);
+      min-height: 100vh;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    .font-serif-warm {
+      font-family: 'Lora', serif;
+    }
+
+    /* Transição suave entre etapas */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-enter {
+      animation: fadeSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tremor sutil apenas quando errar */
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .shake {
+      animation: subtleShake 0.32s ease-in-out;
+    }
+
+    .card-surface {
+      background-color: rgba(15, 30, 53, 0.82);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+      box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.75);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 selection:bg-blue-400 selection:text-slate-950">
+
+  <main class="w-full max-w-md mx-auto my-2">
+    
+    <!-- Indicador discreto de progresso -->
+    <div id="progress-wrapper" class="hidden mb-4 px-1">
+      <div class="flex justify-between items-center text-xs text-blue-200/70 mb-2">
+        <span id="step-counter">1 de 5</span>
+      </div>
+      <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+        <div id="progress-fill" class="h-full bg-blue-400 rounded-full transition-all duration-500 ease-out" style="width: 20%;"></div>
+      </div>
+    </div>
+
+    <!-- Cartão principal -->
+    <section id="main-card" class="card-surface backdrop-blur-md rounded-3xl p-6 sm:p-8">
+
+      <!-- TELA INICIAL -->
+      <div id="screen-intro" class="space-y-6 text-center step-enter">
+        <div class="space-y-3">
+          <h1 class="font-serif-warm text-3xl sm:text-4xl font-medium text-white tracking-tight">
+            Pra você, Por voce, Amor
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Fiz isso aqui só pra você, pra poder te mostrar o quanto eu te amo. Responde umas perguntinhas rápidas pra abrir o que eu deixei no final.
+          </p>
+        </div>
+
+        <div class="pt-1">
+          <button 
+            type="button"
+            onclick="startQuiz()" 
+            class="w-full py-3.5 px-6 rounded-2xl bg-blue-500 hover:bg-blue-400 active:scale-[0.99] text-slate-950 font-semibold text-sm sm:text-base transition-all cursor-pointer shadow-lg shadow-blue-950/50"
+          >
+            Começar
+          </button>
+        </div>
+      </div>
+
+      <!-- TELA DAS PERGUNTAS -->
+      <div id="screen-quiz" class="hidden space-y-5">
+
+        <!-- Foto dela na pergunta sobre o cabelo -->
+        <div id="photo-wrapper" class="hidden">
+          <div class="mx-auto w-full max-w-[240px] sm:max-w-[260px] rounded-2xl overflow-hidden border border-blue-300/25 bg-slate-900 shadow-lg">
+            <img 
+              src="https://raw.githubusercontent.com/ghostttk/madu/refs/heads/main/c6d0c2c3-fef2-4c70-90ff-ca4052fc0d09.jpeg" 
+              onerror="this.src='https://placehold.co/600x800/0f1e35/93c5fd?text=Amor'"
+              alt="Foto do meu Amor" 
+              class="w-full aspect-[3/4] object-cover object-center block"
+            />
+          </div>
+        </div>
+
+        <!-- Pergunta -->
+        <div class="space-y-1.5">
+          <h2 id="question-text" class="font-serif-warm text-xl sm:text-2xl text-white leading-snug">
+            Qual é o charme que eu mais amo em você?
+          </h2>
+          <p id="question-sub" class="text-xs sm:text-sm text-slate-400">
+            Olha bem pra essa foto.
+          </p>
+        </div>
+
+        <!-- Dica poética (apenas na etapa 1) -->
+        <div id="hint-wrapper" class="hidden">
+          <button 
+            type="button" 
+            onclick="toggleHint()" 
+            id="hint-toggle"
+            class="text-xs text-blue-300 hover:text-blue-200 underline underline-offset-4 transition-colors cursor-pointer"
+          >
+            Precisa de uma dica?
+          </button>
+
+          <p id="hint-content" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-900/70 border border-blue-300/15 font-serif-warm italic text-sm text-blue-100/90 leading-relaxed">
+            “Em cada volta que se desenha no seu rosto,<br>
+            mora o detalhe que mais prende o meu olhar...”
+          </p>
+        </div>
+
+        <!-- Campo de resposta -->
+        <form onsubmit="submitAnswer(event)" class="space-y-4">
+          <div>
+            <label for="answer-field" class="sr-only">Resposta</label>
+            <input 
+              type="text" 
+              id="answer-field" 
+              autocomplete="off"
+              placeholder="Escreve aqui..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/60 border border-blue-300/20 focus:border-blue-400 focus:outline-none text-white placeholder-slate-500 text-sm sm:text-base transition-colors"
+            />
+          </div>
+
+          <!-- Retorno após responder -->
+          <div id="feedback-msg" class="hidden text-xs sm:text-sm px-3.5 py-2.5 rounded-xl"></div>
+
+          <button 
+            type="submit" 
+            class="w-full py-3.5 px-6 rounded-2xl bg-blue-500 hover:bg-blue-400 active:scale-[0.99] text-slate-950 font-semibold text-sm sm:text-base transition-all cursor-pointer"
+          >
+            Continuar
+          </button>
+        </form>
+      </div>
+
+      <!-- TELA FINAL -->
+      <div id="screen-end" class="hidden space-y-6 step-enter">
+        <div class="space-y-3">
+          <h2 class="font-serif-warm text-2xl sm:text-3xl text-white">
+            Eu te amo, Amor 💙
+          </h2>
+          <p id="personal-note" class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            <!-- Preenchido com a resposta dela na última pergunta -->
+          </p>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Você virou a melhor parte dos meus dias. fiz essa playlist porque cada música aí dentro me faz lembrar de você:
+          </p>
+        </div>
+
+        <!-- Embed da Playlist do Spotify -->
+        <div class="rounded-xl overflow-hidden">
+          <iframe 
+            data-testid="embed-iframe" 
+            style="border-radius:12px" 
+            src="https://open.spotify.com/embed/playlist/1JvHZClBqkuGthGfbcPYpz?utm_source=generator&theme=0&si=b2e440c06d2245c1" 
+            width="100%" 
+            height="352" 
+            frameBorder="0" 
+            allowfullscreen="" 
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+            loading="lazy">
+          </iframe>
+        </div>
+
+        <div class="text-center pt-1">
+          <button 
+            type="button"
+            onclick="restartQuiz()" 
+            class="text-xs text-slate-400 hover:text-blue-300 transition-colors cursor-pointer"
+          >
+            Responder de novo
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const quizSteps = [
+      {
+        question: "Qual é o que eu mais amo em você?",
+        sub: "Olha bem pra essa foto.",
+        placeholder: "Escreve aqui...",
+        showPhoto: true,
+        showHint: true,
+        okText: "Exato. Seus cachos são simplesmente perfeitos.",
+        failText: "Quase lá... dá uma olhada na dica ali em cima.",
+        check: (val) => {
+          const t = normalize(val);
+          const words = ["cacho", "cachos", "cacheado", "cacheados", "cabelo", "cabelos", "juba", "ondas", "ondulado", "enrolado"];
+          return words.some(w => t.includes(w));
+        }
+      },
+      {
+        question: "Quando é o seu aniversário, Amor?",
+        sub: "",
+        placeholder: "Ex: 00/00/00",
+        showPhoto: false,
+        showHint: false,
+        okText: "O dia em que a pessoa mais especial da minha vida nasceu.",
+        failText: "Tenta colocar no formato dia/mês (ex: 18/04/12).",
+        check: (val) => {
+          const t = normalize(val);
+          return /\b18[\s\/\-\.]+(0?4|abril)(?:[\s\/\-\.]+(20)?12)?\b/.test(t);
+        }
+      },
+      {
+        question: "E o meu aniversário, você lembra?",
+        sub: "",
+        placeholder: "Ex: 00/00/0000",
+        showPhoto: false,
+        showHint: false,
+        okText: "Sabia que você não ia esquecer.",
+        failText: "Passou perto, Amor. Tenta no formato dia/mês/ano.",
+        check: (val) => {
+          const t = normalize(val);
+          return /\b20[\s\/\-\.]+(0?5|maio)(?:[\s\/\-\.]+(20)?12)?\b/.test(t);
+        }
+      },
+      {
+        question: "Qual é o aniversário do nosso filho?",
+        sub: "",
+        placeholder: "Ex: 00/00",
+        showPhoto: false,
+        showHint: false,
+        okText: "Nosso menino 💙",
+        failText: "Lembra da data em agosto (ex: xx/xx).",
+        check: (val) => {
+          const t = normalize(val);
+          return /\b17[\s\/\-\.]+(0?8|agosto)(?:[\s\/\-\.]+(20)?\d{2})?\b/.test(t);
+        }
+      },
+      {
+        question: "O que você mais gosta em mim?",
+        sub: "Pode escrever qualquer coisa, só não vale deixar vazio.",
+        placeholder: "Escreve o que você sente...",
+        showPhoto: false,
+        showHint: false,
+        okText: "Ler isso faz tudo valer a pena.",
+        failText: "Não vale deixar em branco, Amor.",
+        check: (val) => val.trim().length > 0
+      }
+    ];
+
+    let index = 0;
+    let savedAnswer = "";
+
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function startQuiz() {
+      index = 0;
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("progress-wrapper").classList.remove("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+      loadStep();
+    }
+
+    function loadStep() {
+      const current = quizSteps[index];
+      const quizEl = document.getElementById("screen-quiz");
+
+      quizEl.classList.remove("step-enter");
+      void quizEl.offsetWidth;
+      quizEl.classList.add("step-enter");
+
+      const total = quizSteps.length;
+      document.getElementById("step-counter").textContent = `${index + 1} de ${total}`;
+      document.getElementById("progress-fill").style.width = `${((index + 1) / total) * 100}%`;
+
+      // Foto apenas na pergunta do cabelo
+      const photoEl = document.getElementById("photo-wrapper");
+      if (current.showPhoto) {
+        photoEl.classList.remove("hidden");
+      } else {
+        photoEl.classList.add("hidden");
+      }
+
+      // Textos
+      document.getElementById("question-text").textContent = current.question;
+      const subEl = document.getElementById("question-sub");
+      if (current.sub) {
+        subEl.textContent = current.sub;
+        subEl.classList.remove("hidden");
+      } else {
+        subEl.classList.add("hidden");
+      }
+
+      // Dica apenas na etapa 1
+      const hintWrap = document.getElementById("hint-wrapper");
+      const hintContent = document.getElementById("hint-content");
+      const hintToggle = document.getElementById("hint-toggle");
+      if (current.showHint) {
+        hintWrap.classList.remove("hidden");
+        hintContent.classList.add("hidden");
+        hintToggle.textContent = "Precisa de uma dica?";
+      } else {
+        hintWrap.classList.add("hidden");
+      }
+
+      const input = document.getElementById("answer-field");
+      input.value = "";
+      input.placeholder = current.placeholder;
+      input.focus();
+
+      const feedback = document.getElementById("feedback-msg");
+      feedback.classList.add("hidden");
+    }
+
+    function toggleHint() {
+      const content = document.getElementById("hint-content");
+      const btn = document.getElementById("hint-toggle");
+      const isHidden = content.classList.contains("hidden");
+      content.classList.toggle("hidden");
+      btn.textContent = isHidden ? "Esconder dica" : "Precisa de uma dica?";
+    }
+
+    function submitAnswer(e) {
+      e.preventDefault();
+      const input = document.getElementById("answer-field");
+      const raw = input.value;
+      const current = quizSteps[index];
+      const feedback = document.getElementById("feedback-msg");
+
+      if (current.check(raw)) {
+        if (index === 4) {
+          savedAnswer = raw.trim();
+        }
+
+        feedback.textContent = current.okText;
+        feedback.className = "text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-blue-500/15 text-blue-200 border border-blue-400/25";
+
+        setTimeout(() => {
+          index++;
+          if (index < quizSteps.length) {
+            loadStep();
+          } else {
+            finishQuiz();
+          }
+        }, 650);
+      } else {
+        feedback.textContent = current.failText;
+        feedback.className = "text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-rose-500/10 text-rose-200 border border-rose-400/20";
+
+        const card = document.getElementById("main-card");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        input.focus();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById("progress-wrapper").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.add("hidden");
+
+      const noteEl = document.getElementById("personal-note");
+      noteEl.textContent = `Saber que o que você mais gosta em mim é “${savedAnswer}” deixa meu coração leve de verdade.`;
+
+      document.getElementById("screen-end").classList.remove("hidden");
+    }
+
+    function restartQuiz() {
+      index = 0;
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("screen-intro").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
